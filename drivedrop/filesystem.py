@@ -110,7 +110,8 @@ class Handle:
 class DriveFiles(Operations):
     use_ns = True
 
-    def __init__(self, cfg, root_fd, client=None, preview=_preview):
+    def __init__(self, cfg, root_fd, client=None, preview=_preview, *, typed_entries=False):
+        self.typed_entries = typed_entries
         self.cfg = cfg
         self.local = Backing(root_fd)
         self.root_fd = root_fd
@@ -399,11 +400,13 @@ class DriveFiles(Operations):
 
     def readdir(self, path, fh):
         parts = _parts(path)
-        local = self.local.names(parts) if self._local(parts) else []
-        names = set(local)
-        names.difference_update(alias[0] for alias in list(self.scratch.values()))
-        names.update(item[-1] for item in list(self.scratch)
-                     if item[:-1] == parts and self._local(item))
+        types = self.local.entry_types(parts) if self._local(parts) else {}
+        for alias in list(self.scratch.values()):
+            types.pop(alias[0], None)
+        for item in list(self.scratch):
+            if item[:-1] == parts and (info := self._local(item)):
+                types[item[-1]] = stat.S_IFMT(info.st_mode)
+        names = set(types)
         remote = self._children(parts)
         with self.network:
             shown = {name: entry.item["id"] for name, entry in remote.items()}
@@ -424,7 +427,15 @@ class DriveFiles(Operations):
                 if path[:-1] == parts and shown.get(path[-1]) != old[0]:
                     self.observed.pop(path, None)
         names.update(remote)
-        return [".", ".."] + sorted(names)
+        ordered = [".", ".."] + sorted(names)
+        if not self.typed_entries:
+            return ordered
+        # GIO uses dirent types while checking whether a folder can go to
+        # Trash. Preserve local overlays and avoid fetching any file bodies.
+        for name, entry in remote.items():
+            types.setdefault(name, stat.S_IFDIR if entry.folder else stat.S_IFREG)
+        types["."] = types[".."] = stat.S_IFDIR
+        return [(name, {"st_mode": types[name]}, 0) for name in ordered]
 
     def _register(self, handle):
         key = next(self.serial)
@@ -832,7 +843,7 @@ def mount(fd):
             rt.FOLDER.is_symlink() or os.fstat(fd).st_uid != os.getuid() or
             not os.path.samestat(os.fstat(fd), rt.FOLDER.stat())):
         return 1
-    fs = DriveFiles(cfg, fd)
+    fs = DriveFiles(cfg, fd, typed_entries=True)
     _Mount(fs, str(rt.FOLDER), foreground=True, fsname="DriveDrop", subtype="drivedrop",
          nonempty=True, auto_unmount=True, default_permissions=True, direct_io=False,
          nodev=True, nosuid=True, noexec=True, attr_timeout=1, entry_timeout=1)

@@ -2,6 +2,7 @@
 
 ## 1.8.4-1 · release candidate
 
+- Include file and folder types in mounted directory listings so GNOME can process nonempty folders when moving them to Trash.
 - Install the SVG bindings needed to launch the desktop app on Ubuntu and Debian. Test the actual folder icon renderer from a clean profile.
 - Recheck the original folder, filename and file identity before sending edits and after renewing access. Pause for review if the location changed.
 - Stop a pending write or upload chunk if DriveDrop detects a pause or a change of account, grant or sync root.

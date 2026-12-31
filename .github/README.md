@@ -3,13 +3,11 @@
 <p align="center">Open Google Drive files in GNOME Files. Download on demand, edit in your favorite app and save back to the original.</p>
 <p align="center"><a href="https://drivedropforlinux.com/">Website</a> · <a href="../README.md">User guide</a> · <a href="../PRIVACY.md">Privacy</a> · <a href="../CONTRIBUTING.md">Contribute</a> · <a href="../SECURITY.md">Security</a></p>
 
-**1.8.4 release candidate** · Fedora, Ubuntu 24.04, Debian 13 and Arch Linux with GNOME · GPL v3 or later
+**1.8.4 release candidate** · Fedora, Ubuntu 24.04 and 26.04, Debian 13 and Arch Linux with GNOME · GPL v3 or later
 
 Google is reviewing the app’s access to Drive. Public installers are on hold. This repository contains the source code and tests. You can run the tests without a Google account.
 
 <p align="center"><img src="../docs/dashboard.png" width="378" alt="DriveDrop shows an up-to-date folder and recent transfers for a sample account"></p>
-
-**Ubuntu 26.04** is on hold while we investigate a failure when moving a nonempty folder to Trash. See [compatibility notes](../LINUX.md#ubuntu-and-debian-with-gnome).
 
 ## One folder for My Drive
 

@@ -115,19 +115,23 @@ class Backing:
             _fail(errno.ENOENT)
 
     def names(self, parts) -> list[str]:
+        return list(self.entry_types(parts))
+
+    def entry_types(self, parts) -> dict[str, int]:
+        """Use the pinned, validated child descriptor for both filtering and type."""
         path = _path(parts, allow_root=True)
-        names = []
+        entries = {}
         with _held(_openat(self.root_fd, path, os.O_RDONLY | os.O_DIRECTORY)) as fd:
             for name in os.listdir(fd):
                 try:
                     with _held(_openat(fd, os.fsencode(name), os.O_PATH)) as child:
-                        _local(child)
+                        kind = stat.S_IFMT(_local(child).st_mode)
                 except OSError as exc:
                     if exc.errno not in _HIDDEN:
                         raise
                     continue
-                names.append(name)
-        return names
+                entries[name] = kind
+        return entries
 
     def open(self, parts, flags) -> int:
         if flags & (os.O_CREAT | os.O_EXCL | os.O_DIRECTORY | os.O_PATH):

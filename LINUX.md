@@ -16,9 +16,7 @@ sudo dnf install ./drivedrop-1.8.4-1.noarch.rpm
 
 ### Ubuntu and Debian with GNOME
 
-The DEB targets Ubuntu 24.04 LTS and Debian 13.
-
-**Ubuntu 26.04 is on hold.** In tests with GLib 2.88.0, moving a nonempty folder to Trash could cause the file operation to fail. Avoid this release on Ubuntu 26.04 until a fix is confirmed. Do not use permanent deletion as a workaround.
+The DEB targets Ubuntu 24.04 and 26.04 LTS and Debian 13.
 
 ```sh
 sudo apt update

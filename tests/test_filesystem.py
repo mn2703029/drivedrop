@@ -106,6 +106,37 @@ class FilesystemTests(unittest.TestCase):
             self.assertTrue(worker.confirmations_changed)
             self.assertEqual(self.status("/letter.txt"), b"")
 
+    def test_mount_readdir_supplies_types_without_downloading(self):
+        self.remote.put("online.bin", b"data", "root")
+        self.remote.put("nested", b"data")
+        self.document()
+        self.fs.typed_entries = True
+        with patch.object(self.drive, "info", side_effect=AssertionError):
+            listing = self.fs.readdir("/", 0)
+            self.assertEqual([x[0] for x in listing[:2]], [".", ".."])
+            self.assertTrue(all(offset == 0 for _, _, offset in listing))
+            kinds = {name: attrs["st_mode"] for name, attrs, _ in listing}
+            for name in (".", "..", "DriveDrop", "Shared with me", "Shared drives"):
+                self.assertEqual(kinds[name], stat.S_IFDIR)
+            for name in ("online.bin", "Report.docx"):
+                self.assertEqual(kinds[name], stat.S_IFREG)
+            self.assertIn(("nested", {"st_mode": stat.S_IFREG}, 0),
+                          self.fs.readdir("/DriveDrop", 0))
+        self.no_content()
+
+    def test_typed_local_and_staged_entries_keep_visible_names(self):
+        (self.root / "draft").write_bytes(b"draft")
+        (self.root / "photos").mkdir()
+        (self.root / "link").symlink_to("draft")
+        self.fs.scratch[("shown.txt",)] = ("draft",)
+        self.fs.typed_entries = True
+        kinds = {n: a["st_mode"] for n, a, _ in self.fs.readdir("/", 0)}
+        self.assertEqual(kinds["photos"], stat.S_IFDIR)
+        self.assertEqual(kinds["shown.txt"], stat.S_IFREG)
+        self.assertNotIn("link", kinds)
+        self.assertNotIn("draft", kinds)
+        self.no_content()
+
     def test_listing_and_status_use_metadata_only(self):
         self.remote.put("movie", b"x" * 1024, "root")
         self.document()
