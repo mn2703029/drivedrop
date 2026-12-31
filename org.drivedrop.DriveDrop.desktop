@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 DriveDrop contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=DriveDrop
+Comment=Share a folder between computers with Google Drive
+Exec=drivedrop
+Icon=org.drivedrop.DriveDrop
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=Google;Drive;Upload;Download;Sync;Cloud;
+StartupNotify=true

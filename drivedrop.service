@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 DriveDrop contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=DriveDrop file transfers for Google Drive
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/drivedrop --background
+Restart=on-failure
+RestartSec=30
+UMask=0077
+LimitCORE=0
+# The unprivileged FUSE subprocess needs the system fusermount helper.
+TimeoutStopSec=20
+
+[Install]
+WantedBy=graphical-session.target

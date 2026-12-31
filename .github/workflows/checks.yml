@@ -1,0 +1,30 @@
+name: Linux checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends make python3 python3-gi python3-gi-cairo python3-requests gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-secret-1 gir1.2-rsvg-2.0 libfuse2t64 desktop-file-utils
+      - name: Test a clean extraction of the source release
+        run: |
+          set -euo pipefail
+          packaging/linux/build-source.sh "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          tar -xzf drivedrop-*.tar.gz
+          cd drivedrop-*/
+          make test

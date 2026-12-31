@@ -1,0 +1,39 @@
+name: Bug report
+description: Help reproduce a problem using disposable example files.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security issues use SECURITY.md. Never post credentials, file IDs, personal paths, real filenames, email addresses or unedited logs.
+  - type: input
+    id: versions
+    attributes:
+      label: DriveDrop, distribution and desktop versions
+      placeholder: DriveDrop 1.8.4, Fedora 45, GNOME Files
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Google Cloud CLI
+        - Limited
+        - DriveDrop Google sign-in
+        - Unsure or disconnected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps using made-up filenames
+      description: Include whether this was an upgrade and whether a second computer was involved.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true

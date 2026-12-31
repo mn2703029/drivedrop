@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+pkgname=drivedrop
+pkgver=1.8.4
+pkgrel=1
+pkgdesc="Browse and sync Google Drive in GNOME Files"
+arch=('any')
+url='https://drivedropforlinux.com/'
+license=('GPL-3.0-or-later' 'ISC')
+depends=('python>=3.12' 'python-gobject' 'python-requests' 'libadwaita>=1.5'
+         'gtk4>=4.12' 'libsecret' 'gnome-keyring' 'nautilus'
+         'nautilus-python' 'fuse2' 'systemd' 'glib2' 'xdg-utils' 'shared-mime-info'
+         'desktop-file-utils' 'hicolor-icon-theme' 'librsvg')
+options=('!strip' '!debug')
+source=("drivedrop-${pkgver}.tar.gz")
+sha256sums=('@DIGEST@')
+
+check() {
+    cd "$srcdir/$pkgname-$pkgver"
+    PYTHONPATH="$PWD/packaging/linux/vendor" python3 -B -s -m unittest discover
+    desktop-file-validate org.drivedrop.DriveDrop.desktop
+}
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    packaging/linux/stage.sh "$pkgdir"
+}
